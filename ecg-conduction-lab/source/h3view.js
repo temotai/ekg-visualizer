@@ -98,23 +98,15 @@ this.rot.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}}
 const H=this.H=H3D.detail(shapeOf(r),S3.open?1:0),clip=S3.open?[new G.Plane(new G.Vector3(...H3.at).negate(),.55)]:[];
 this.V=this.muscle(H.DV,'V',H,r);this.A=this.muscle(H.DA,'A',H,r);
 const ph=(c,o={})=>new G.MeshPhongMaterial({color:c,side:G.DoubleSide,shininess:30,clippingPlanes:clip,...o});
-const ring=ph(0xefe3cf),leaf=ph(0xf3e6d6,{shininess:45,specular:0x555555}),cord=ph(0xf6ecdd);
+const ring=ph(0xefe3cf);
 // great vessels: hollow, with cut ends. Left out of the open heart, where they would cover the chambers
 if(!S3.open)for(const[M,c]of[[H.R,0xe2827c],[H.B,0x8497d8]]){const g=new G.BufferGeometry();g.setAttribute('position',new G.BufferAttribute(M.pos,3));g.setAttribute('normal',new G.BufferAttribute(M.N,3));g.setAttribute('ao',new G.BufferAttribute(M.ao,1));g.setIndex(new G.BufferAttribute(M.idx,1));this.rot.add(new G.Mesh(g,new G.ShaderMaterial({vertexShader:WV,fragmentShader:WF,uniforms:{col:{value:new G.Color(c)},hat:{value:new G.Vector3(...H3.at)},cutp:{value:99}},side:G.DoubleSide})))}
 // ligament between pulmonary artery and aortic arch (the closed ductus)
 if(!S3.open)this.tube([[-.65,6.3,-2.3],[-.95,6.75,-3],[-1.15,6.9,-3.6]],.2,ring,12);
 const rg=(c,a,rx,ry,tl=.11)=>{const n=H3.nrm(a),x=H3.nrm(H3.crs([0,1,.2],n)),y=H3.crs(n,x);return this.tube([...Array(16).keys()].map(i=>{const q=i*Math.PI/8;return H3.add(H3.add(c,x,Math.cos(q)*rx),y,Math.sin(q)*ry)}),tl,ring,60,this.rot,true)};
-// the mitral ring is D-shaped, flat towards the aorta
-const mr=q=>1.2-.38*Math.exp(-(((((q-.56+9.4248)%6.2832+6.2832)%6.2832-3.1416)/.75)**2));this.tube([...Array(24).keys()].map(i=>{const q=i*Math.PI/12;return H3.add(H3.add(H.S.MV,H3.as,Math.cos(q)*mr(q)),H3.at,Math.sin(q)*mr(q))}),.1,ring,72,this.rot,true);
-rg(H.S.TV,H3.ax,1.35,1.55);
-// valve leaflets, half open, and the cords that tie their edges to the papillary muscles. Angles run from the patient's right (0) to the front (90).
-const lp=(c,rx,ry,m,hw,d,sc,tips)=>{const nu=30,nv=8,ps=[],ix=[],P=(u,v)=>{const q=(m+(u*2-1)*hw)*Math.PI/180,e=Math.pow(Math.max(0,1-Math.pow(Math.abs(u*2-1),3)),.6)*(sc?.86+.14*Math.abs(Math.cos(u*Math.PI*sc)):1),k=1-v*(.16+.36*e)-.1*Math.sin(v*Math.PI)*e;return H3.add(H3.add(H3.add(c,H3.as,Math.cos(q)*(rx||mr(q))*k),H3.at,Math.sin(q)*(ry||mr(q))*k),H3.ax,d*v*(.22+.78*e))};
- for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)ps.push(...P(i/nu,j/nv));for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;ix.push(a,b,a+1,b,b+1,a+1)}
- const g=new G.BufferGeometry();g.setAttribute('position',new G.Float32BufferAttribute(ps,3));g.setIndex(ix);g.computeVertexNormals();this.rot.add(new G.Mesh(g,leaf));
- for(const[tip,us]of tips)for(const u of us){const e=P(u,.97),mid=H3.add(H3.add(tip,H3.add(e,tip,-1),.55),H3.ax,.06),b=H3.add(e,tip,-1),f=H3.add(tip,b,.7),w=P(Math.min(.95,u+.06),.9);this.tube([tip,mid,e],.022,cord,6);this.tube([f,w],.016,cord,2)}};
-const tp=k=>{const c=H.pap[k];return c[c.length-1].slice(0,3)},PL_=tp('LP'),PA_=tp('LA');
-lp(H.S.MV,0,0,45,62,1.75,0,[[PL_,[.12,.24,.36]],[PA_,[.64,.76,.88]]]);lp(H.S.MV,0,0,225,118,1.15,3,[[PA_,[.1,.2,.3,.42]],[PL_,[.58,.7,.8,.9]]]);
-const RA_=tp('RA'),RP_=tp('RP'),RS_=tp('RS');lp(H.S.TV,1.42,1.5,60,62,1.55,2,[[RA_,[.15,.3,.45]],[RS_,[.75,.88]]]);lp(H.S.TV,1.42,1.5,180,58,1.1,0,[[RS_,[.2,.35]],[RP_,[.65,.8,.9]]]);lp(H.S.TV,1.42,1.5,-60,62,1.25,2,[[RP_,[.15,.3,.45]],[RA_,[.7,.85]]]);
+// fibrous rings between atria and ventricles, only in the closed heart, where they fill the groove. The mitral ring is D-shaped, flat towards the aorta
+if(!S3.open){const mr=q=>1.2-.38*Math.exp(-(((((q-.56+9.4248)%6.2832+6.2832)%6.2832-3.1416)/.75)**2));this.tube([...Array(24).keys()].map(i=>{const q=i*Math.PI/12;return H3.add(H3.add(H.S.MV,H3.as,Math.cos(q)*mr(q)),H3.at,Math.sin(q)*mr(q))}),.1,ring,72,this.rot,true);
+rg(H.S.TV,H3.ax,1.35,1.55)}
 // coronary arteries laid onto the outer surface
 const snap=p=>{let q=p;for(let i=0;i<14;i++){const f=x=>H.S.hull(x,H3.loc(x))-.05,v=f(q),e=.05,g=[0,1,2].map(j=>{const d=[...q];d[j]+=e;return(f(d)-v)/e}),l=H3.dot(g,g)||1;q=H3.add(q,g,-v/l)}return q},dens=(a,k=6)=>{const c=new G.CatmullRomCurve3(a.map(p=>new G.Vector3(...p)));return c.getPoints(a.length*k).map(v=>snap([v.x,v.y,v.z]))};
 const ART={LAD:[[-2.3,3.4,-.7],...dens([LLOC(1.3,2.75,-3),LLOC(1.75,2.6,-1.6),LLOC(1.6,2.6,.2),LLOC(1.4,2.35,2.2),LLOC(.9,1.5,4),LLOC(.4,.9,5)])],D1:dens([LLOC(1.72,2.6,-1.3),LLOC(.2,3,-.2),LLOC(-1.2,2.7,1.2),LLOC(-1.8,1.9,2.6)]),LCx:[[-2.3,3.4,-.7],...dens([LLOC(.4,2.9,-3.1),LLOC(-1.5,2.4,-3.15),LLOC(-2.7,.6,-3.15),LLOC(-2.5,-1.3,-3.1),LLOC(-1.5,-2.4,-3)])],OM:dens([LLOC(-2.65,.9,-3),LLOC(-2.95,.4,-1),LLOC(-2.7,.1,1.5)]),RCA:[[-3,3.1,.2],...dens([LLOC(3.6,2.7,-3),LLOC(5,1.3,-3),LLOC(5.1,-.5,-3),LLOC(4,-2.2,-3),LLOC(2.2,-2.8,-3),LLOC(1.7,-2.7,-1.4),LLOC(1.5,-2.5,1),LLOC(.9,-1.7,3.4)])],

@@ -34,7 +34,7 @@ const build=(S,lw,cut)=>{const k=1-lw*.33,P=paps(k),pl=[P.LA,P.LP],pr=[P.RA,P.RP
   let c=Math.min(cr,cl);c=Math.min(c,cap(p,RAc,add(S.TV,ax,2),1.15),cap(p,LAc,MVD,1.05),cap(p,MVD,add(MVD,ax,2),1.05));for(const[a,b,z]of veins)c=Math.min(c,cap(p,a,b,z));
   const fo=Math.exp(-((len(add(p,FO,-1))/.62)**2)),sep=Math.abs(r-q)/2-.17+.07*fo;c=Math.max(c,-Math.max(sep,r,q));
   const bach=cap(p,[-4.9,4.25,-1.9],[-3.3,4.75,-3.3],.42);
-  return Math.max(Math.min(Math.max(smin(r,q,.3),-c),bach),.1-hull(p,l),-cap(p,ASC[0],ASC[1],1.12),-cap(p,ASC[1],ASC[2],1.1),.05-cap(p,PV,[-1.5,5.1,.6],1.15))};
+  return Math.max(Math.min(Math.max(smin(r,q,.3),-c),bach),.02-hull(p,l),-cap(p,ASC[0],ASC[1],1.12),-cap(p,ASC[1],ASC[2],1.1),.05-cap(p,PV,[-1.5,5.1,.6],1.15))};
  // great vessels: [points with radius], open ends with direction
  const WALL=.27,tubes=(cs,ends,extra)=>p=>{let o=1e9,i=1e9;for(const c of cs){const d=chain(p,c,.5);if(d<2.5){o=smin(o,d,.35)}else o=Math.min(o,d);i=Math.min(i,d)}if(extra)o=extra(p,o);if(o>1)return o;let f=Math.max(o,-(i+WALL));for(const[e,d,r]of ends){const q=add(p,e,-1),s=Math.max(-dot(q,d),len(q)-r*2.2);f=Math.max(f,-s)}return f};
  const J=(x,y,z,r)=>[x,y,z,r],E=(c,i,j,k=1)=>{const a=c[i],b=c[j];return[a.slice(0,3),nrm(add(a,b,-1)),a[3]*k]},ao=[J(...AO,1.0),J(-3.35,4.2,-.95,1.06),J(-3.85,5.7,-.95,1.05),J(-3.55,6.9,-1.5,1.02),J(-2.5,7.45,-2.6,.98),J(-1.35,7,-4,.92),J(-.75,5.7,-5.4,.88),J(-.75,2,-7,.84),J(-1.1,-3.5,-7.1,.8)];

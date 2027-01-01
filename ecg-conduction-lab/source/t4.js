@@ -60,3 +60,16 @@ const l = require('./shot3.js');
   console.log('blocked:', await p.innerText('#m3'), er.filter(e => !/ERR_FAILED/.test(e)));
   await b.close();
 })();
+// Lead axes: off by default, each button shows its own axes, and chest axes bring their electrodes
+(async () => {
+  const { b, p, er, go } = await l();
+  await go({ a: 'n', two: false }, 210, 'front');
+  const seen = s => p.$$eval('section:first-of-type .mk' + s, e => e.filter(x => x.style.display != 'none').length);
+  console.log('axes off', await seen('.ax') == 0);
+  await p.click('[data-t=axl]');
+  console.log('limb axes', await seen('.axl'), 'of 12, chest', await seen('.axc'));
+  await p.click('[data-t=axc]');
+  console.log('chest axes', await seen('.axc'), 'of 6, electrodes', await seen('.el'), 'of 6');
+  console.log(er);
+  await b.close();
+})();

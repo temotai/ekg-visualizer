@@ -29,8 +29,11 @@ const make=(shape,cut)=>{const[lw,rw,rs]=SHAPE[shape];
   return Math.max(Math.min(Math.max(smin(r,q,.3),-c),bach),.16-hull(p,l),-cap(p,AO,[-3.5,5.5,-1],1.3),cut?l[1]-.55:-9)};
  return{V,A,lvO,lvI,rvO,rvW,oI,hull,raO,laO,TV,MV,cut}};
 // ---------- surface nets: turn a field into a smooth triangle mesh ----------
-const mesh=(f,lo,hi,h)=>{const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/h)+1),[X,Y,Z]=n,F=new Float32Array(X*Y*Z),id=(x,y,z)=>x+X*(y+Y*z);
- for(let z=0,i=0;z<Z;z++)for(let y=0;y<Y;y++)for(let x=0;x<X;x++,i++)F[i]=f([lo[0]+x*h,lo[1]+y*h,lo[2]+z*h]);
+const mesh=(f,lo,hi,h,skip)=>{const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/h)+1),[X,Y,Z]=n,F=new Float32Array(X*Y*Z),id=(x,y,z)=>x+X*(y+Y*z);
+ const B=skip?4:1,far=B*h*1.35;
+ // with skip, blocks of 4 cells that lie well away from the surface are filled with one value
+ for(let c=0;c<Z;c+=B)for(let b=0;b<Y;b+=B)for(let a=0;a<X;a+=B){const m=skip?f([lo[0]+(a+1.5)*h,lo[1]+(b+1.5)*h,lo[2]+(c+1.5)*h]):0,e=skip&&m>far;
+  for(let z=c;z<Math.min(Z,c+B);z++)for(let y=b;y<Math.min(Y,b+B);y++)for(let x=a;x<Math.min(X,a+B);x++)F[id(x,y,z)]=e?m:f([lo[0]+x*h,lo[1]+y*h,lo[2]+z*h])}
  const pos=[],idx=[],at=new Int32Array(X*Y*Z).fill(-1),E=[];for(let a=0;a<8;a++)for(const b of[1,2,4])if(!(a&b))E.push([a,a|b]);
  for(let z=0;z<Z-1;z++)for(let y=0;y<Y-1;y++)for(let x=0;x<X-1;x++){const v=[];let m=0;for(let k=0;k<8;k++){const q=F[id(x+(k&1),y+(k>>1&1),z+(k>>2))];v.push(q);if(q<0)m|=1<<k}if(!m||m==255)continue;
   let c=[0,0,0],s=0;for(const[a,b]of E)if((v[a]<0)!=(v[b]<0)){const t=v[a]/(v[a]-v[b]);for(let i=0;i<3;i++){const p=a>>i&1,q=b>>i&1;c[i]+=p+(q-p)*t}s++}
@@ -62,12 +65,13 @@ const KA={sa:[['SA',0],[[-3.3,4.75,-3.3],24]],av:[['AV',0]],ap:[['PATHA',0]]};
 const FAST=.22,MUSCLE=.055; // cm per ms: 2.2 m/s in the Purkinje layer, 0.55 m/s in muscle
 const cache={};
 const heart=(shape,cut)=>{const key=shape+cut;if(cache[key])return cache[key];
- const S=make(shape,false),full=cut?heart(shape,0):null,h=.19,lo=[-8.6,-5.4,-6.6],hi=[4.8,6,5];
- const C=cut?make(shape,true):S,MV=mesh(C.V,[-6.6,-5.6,-4.9],[5.2,4.8,6],h),MA=mesh(C.A,[-8.4,-1.4,-6.6],[1.2,6,2],h);
- const o={S,MV,MA,t:{},full};
+ if(cut){const full=heart(shape,0);return cache[key]={S:full.S,full}}
+ const S=make(shape,false),h=.19,lo=[-8.6,-5.4,-6.6],hi=[4.8,6,5];
+ const MV=mesh(S.V,[-6.6,-5.6,-4.9],[5.2,4.8,6],h),MA=mesh(S.A,[-8.4,-1.4,-6.6],[1.2,6,2],h);
+ const o={S,MV,MA,t:{}};
  // the outflow tract conducts at half the Purkinje speed, so the conus fires late
  // speed layers live on the uncut grid so that opening the heart never changes the timing
- if(!cut){const lay=new Uint8Array(MV.F.length);for(let i=0;i<lay.length;i++)if(MV.F[i]<h*.45){const X=MV.n[0],Y=MV.n[1],p=[MV.lo[0]+i%X*h,MV.lo[1]+Math.floor(i/X)%Y*h,MV.lo[2]+Math.floor(i/X/Y)*h],l=loc(p);if(S.lvI(l)<.32)lay[i]=1;else if(p[1]>2.1&&l[1]>.8)lay[i]=3;else if(Math.min(S.rvO(l)+S.rvW,S.oI(p))<.3||(S.lvO(l)>-.32&&S.rvO(l)+S.rvW<.1))lay[i]=2}o.lay=lay}
+ {const lay=new Uint8Array(MV.F.length);for(let i=0;i<lay.length;i++)if(MV.F[i]<h*.45){const X=MV.n[0],Y=MV.n[1],p=[MV.lo[0]+i%X*h,MV.lo[1]+Math.floor(i/X)%Y*h,MV.lo[2]+Math.floor(i/X/Y)*h],l=loc(p);if(S.lvI(l)<.32)lay[i]=1;else if(p[1]>2.1&&l[1]>.8)lay[i]=3;else if(Math.min(S.rvO(l)+S.rvW,S.oI(p))<.3||(S.lvO(l)>-.32&&S.rvO(l)+S.rvW<.1))lay[i]=2}o.lay=lay}
  return cache[key]=o};
 const pt=n=>typeof n=='string'?P[n]:n;
 // Travel-time field for one way of activation, stretched so that the last cell fires exactly when the ECG model says the QRS (or P) is complete.
@@ -78,4 +82,4 @@ const field=(H,part,kind,end)=>{const F=H.full||H,key=part+kind+Math.round(end);
   let m=0;for(const t of T)if(t<1e8&&t>m)m=t;F.t[raw]={T,max:m}}
  const r=F.t[raw];return F.t[key]={T:r.T,k:end/r.max,max:r.max}};
 const at3=(H,part,kind,end,p)=>{const F=H.full||H,f=field(H,part,kind,end);return sample(part=='V'?F.MV:F.MA,f.T,p)*f.k};
-return{add,dot,len,nrm,crs,ax,as,at,L,loc,P,KV,heart,field,at3,sample,mesh,PV,AO,cap,ell,FAST,MUSCLE}})();
+return{SHAPE,smin,add,dot,len,nrm,crs,ax,as,at,L,loc,P,KV,heart,field,at3,sample,mesh,PV,AO,cap,ell,FAST,MUSCLE}})();

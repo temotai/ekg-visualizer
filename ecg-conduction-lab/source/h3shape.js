@@ -72,9 +72,9 @@ const slice=(f0,pl,P,N,idx,lo,hi)=>{const n=P.length/3,D=new Float32Array(n),map
 const shade=(M,fs)=>{const a=new Float32Array(M.n);for(let i=0;i<M.n;i++){const p=[0,1,2].map(j=>M.pos[i*3+j]),n=[0,1,2].map(j=>M.N[i*3+j]);let s=0;for(const[d,w]of[[.3,.5],[1,.5]]){const q=add(p,n,d);let v=d;for(const f of fs)v=Math.min(v,f(q));s+=w*c01(v/d)}a[i]=s}M.ao=a;return M};
 const cache={};
 // Detailed heart for one shape, whole or cut open. Each corner also remembers the nearest place on the timing grid.
-const detail=(shape,cut)=>{const key=shape+cut;if(cache[key])return cache[key];const H=H3.heart(shape,cut?1:0),S=(H.full||H).S,lw=H3.SHAPE[shape][0],D=build(S,lw,cut),pv=D.plane(.35),pa=D.plane(.55),pw=D.plane(.53);
- const V=fine(D.V0,pv,[-6.8,-5.8,-5.1],[5.4,5,6.2],.2,1),A=fine(D.A0,pa,[-8.4,-1.4,-6.7],[1.6,6,3],.12),R=fine(D.red,pw,[-8.4,-3.9,-8.3],[3,9.3,.6],.12),B=fine(D.blue,pw,[-8.4,-3.5,-5.2],[3,9.1,2.8],.12);
- const fv=pv?p=>Math.max(D.V0(p),pv(p)):D.V0,fa=pa?p=>Math.max(D.A0(p),pa(p)):D.A0;shade(V,[fv,fa]);shade(A,[fa,fv]);shade(R,[pa?p=>Math.max(D.red(p),pw(p)):D.red]);shade(B,[pa?p=>Math.max(D.blue(p),pw(p)):D.blue]);
+const detail=(shape,cut)=>{const key=shape+cut;if(cache[key])return cache[key];const H=H3.heart(shape,cut?1:0),S=(H.full||H).S,lw=H3.SHAPE[shape][0],D=build(S,lw,cut),pv=D.plane(.35),pa=D.plane(.55);
+ const V=fine(D.V0,pv,[-6.8,-5.8,-5.1],[5.4,5,6.2],.2,1),A=fine(D.A0,pa,[-8.4,-1.4,-6.7],[1.6,6,3],.12),R=cut?null:fine(D.red,null,[-8.4,-3.9,-8.3],[3,9.3,.6],.12),B=cut?null:fine(D.blue,null,[-8.4,-3.5,-5.2],[3,9.1,2.8],.12);
+ const fv=pv?p=>Math.max(D.V0(p),pv(p)):D.V0,fa=pa?p=>Math.max(D.A0(p),pa(p)):D.A0;shade(V,[fv,fa]);shade(A,[fa,fv]);if(!cut){shade(R,[D.red]);shade(B,[D.blue])}
  for(const[M,f]of[[V,S.V],[A,S.A]]){const T=new Float32Array(M.pos),X=new Float32Array(M.n);for(let i=0;i<M.n;i++){let p=[T[i*3],T[i*3+1],T[i*3+2]],o=p;for(let j=0;j<4;j++){const v=f(p);if(v<.02)break;const e=.06,g=[0,1,2].map(a=>{const q=[...p];q[a]+=e;return(f(q)-v)/e}),m=Math.max(dot(g,g),.3);p=add(p,g,-Math.min(v+.04,1.2)/m)}T.set(p,i*3);X[i]=len(add(p,o,-1))}M.tp=T;M.ex=X}
  return cache[key]={...H,S:{...S,MV:MVD,hull:D.hull,raO:D.raO,laO:D.laO},groove:D.groove,pap:D.P,DV:V,DA:A,R,B}};
 return{detail,noise}})();

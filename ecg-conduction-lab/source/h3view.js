@@ -99,8 +99,8 @@ const H=this.H=H3D.detail(shapeOf(r),S3.open?1:0),clip=S3.open?[new G.Plane(new 
 this.V=this.muscle(H.DV,'V',H,r);this.A=this.muscle(H.DA,'A',H,r);
 const ph=(c,o={})=>new G.MeshPhongMaterial({color:c,side:G.DoubleSide,shininess:30,clippingPlanes:clip,...o});
 const ring=ph(0xefe3cf),leaf=ph(0xf3e6d6,{shininess:45,specular:0x555555}),cord=ph(0xf6ecdd);
-// great vessels: hollow, with cut ends
-for(const[M,c]of[[H.R,0xe2827c],[H.B,0x8497d8]]){const g=new G.BufferGeometry();g.setAttribute('position',new G.BufferAttribute(M.pos,3));g.setAttribute('normal',new G.BufferAttribute(M.N,3));g.setAttribute('ao',new G.BufferAttribute(M.ao,1));g.setIndex(new G.BufferAttribute(M.idx,1));this.rot.add(new G.Mesh(g,new G.ShaderMaterial({vertexShader:WV,fragmentShader:WF,uniforms:{col:{value:new G.Color(c)},hat:{value:new G.Vector3(...H3.at)},cutp:{value:S3.open?.528:99}},side:G.DoubleSide})))}
+// great vessels: hollow, with cut ends. Left out of the open heart, where they would cover the chambers
+if(!S3.open)for(const[M,c]of[[H.R,0xe2827c],[H.B,0x8497d8]]){const g=new G.BufferGeometry();g.setAttribute('position',new G.BufferAttribute(M.pos,3));g.setAttribute('normal',new G.BufferAttribute(M.N,3));g.setAttribute('ao',new G.BufferAttribute(M.ao,1));g.setIndex(new G.BufferAttribute(M.idx,1));this.rot.add(new G.Mesh(g,new G.ShaderMaterial({vertexShader:WV,fragmentShader:WF,uniforms:{col:{value:new G.Color(c)},hat:{value:new G.Vector3(...H3.at)},cutp:{value:99}},side:G.DoubleSide})))}
 // ligament between pulmonary artery and aortic arch (the closed ductus)
 if(!S3.open)this.tube([[-.65,6.3,-2.3],[-.95,6.75,-3],[-1.15,6.9,-3.6]],.2,ring,12);
 const rg=(c,a,rx,ry,tl=.11)=>{const n=H3.nrm(a),x=H3.nrm(H3.crs([0,1,.2],n)),y=H3.crs(n,x);return this.tube([...Array(16).keys()].map(i=>{const q=i*Math.PI/8;return H3.add(H3.add(c,x,Math.cos(q)*rx),y,Math.sin(q)*ry)}),tl,ring,60,this.rot,true)};
@@ -145,7 +145,7 @@ let mx=.4;const pts=[];for(const[a,z]of r.qs.slice(0,r.id=='bidi'?2:1))for(let u
 this.vg=new G.Group();this.rot.add(this.vg);const lg=new G.BufferGeometry().setFromPoints(pts.map(v=>new G.Vector3(...H3.add(HC,v,this.vk))));const ln=new G.Line(lg,new G.LineBasicMaterial({color:this.col('--ink'),depthTest:false,transparent:true}));ln.renderOrder=7;this.vg.add(ln);
 const am=new G.MeshBasicMaterial({color:this.col('--vec3'),depthTest:false,transparent:true});this.sh=new G.Mesh(new G.CylinderGeometry(.13,.13,1,12).translate(0,.5,0),am);this.tip=new G.Mesh(new G.ConeGeometry(.36,.8,16).translate(0,-.4,0),am);this.sh.renderOrder=this.tip.renderOrder=8;this.vg.add(this.sh,this.tip);
 // labels sit inside the open heart, and on the side where the closed heart shows that chamber
-const O=S3.open;for(const[n,p,q,d]of[['SA',PT.SA,[-6.2,4.6,-.6],[-.5,.7,.6]],['AV',H3.add(PT.AV,[-.5,-.4,0])],['RA',[-6.2,2.3,-1.2],[-7.2,2,-.6],[-1,0,.5]],['LA',[-2.4,3.3,-4.1],[-2.6,3,-5.6],[0,.1,-1]],['RV',LLOC(3.6,-.2,-.6),LLOC(5,.3,0),H3.as],['LV',LLOC(-.4,0,.6),LLOC(-2.6,.6,1.2),H3.L(-1,.45,.3)],['Aorta',[-.8,3.4,-6.6],[-3.9,6.2,-.9],[0,.5,.85]],['Pulmonary artery',0,[-.9,5.5,.4],[0,.5,.85]]])if(O?p:q)this.mark(O?p:q,'',n,'lb',O?0:d);
+const O=S3.open;for(const[n,p,q,d]of[['SA',PT.SA,[-6.2,4.6,-.6],[-.5,.7,.6]],['AV',H3.add(PT.AV,[-.5,-.4,0])],['RA',[-6.2,2.3,-1.2],[-7.2,2,-.6],[-1,0,.5]],['LA',[-2.4,3.3,-4.1],[-2.6,3,-5.6],[0,.1,-1]],['RV',LLOC(3.6,-.2,-.6),LLOC(5,.3,0),H3.as],['LV',LLOC(-.4,0,.6),LLOC(-2.6,.6,1.2),H3.L(-1,.45,.3)],['Aorta',0,[-3.9,6.2,-.9],[0,.5,.85]],['Pulmonary artery',0,[-.9,5.5,.4],[0,.5,.85]]])if(O?p:q)this.mark(O?p:q,'',n,'lb',O?0:d);
 for(const n in CHEST)this.mark(CHEST[n],'●',n,'el');
 // lead axes: solid towards the positive end, dashed towards the negative end, with a bead that follows the trace
 this.ax={axl:new G.Group(),axc:new G.Group()};this.rot.add(this.ax.axl,this.ax.axc);this.bead=[];const vis=op=>({transparent:op<1,opacity:op,depthTest:op==1,depthWrite:op==1});

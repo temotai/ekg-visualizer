@@ -73,3 +73,16 @@ const l = require('./shot3.js');
   console.log(er);
   await b.close();
 })();
+// Light and dark page: the button switches, the choice survives a reload, the ECG paper stays pink with a black trace
+(async () => {
+  const { b, p, er } = await l();
+  const look = () => p.evaluate(() => { const c = (q, k) => getComputedStyle(document.querySelector(q))[k]; return [c('body', 'backgroundColor'), c('.strip', 'backgroundColor'), c('.strip path[clip-path]', 'stroke'), document.querySelector('#theme').textContent].join(' | '); });
+  console.log('light:', await look());
+  await p.click('#theme');
+  console.log('dark:', await look());
+  await p.reload();
+  console.log('dark after reload:', await look());
+  await p.click('#theme');
+  console.log('light again:', await look(), er);
+  await b.close();
+})();

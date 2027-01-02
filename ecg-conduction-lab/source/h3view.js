@@ -19,7 +19,9 @@ const HURT={inf:[LLOC(.2,-3,.8),3],ant:[LLOC(1.1,2.3,2.3),3.5],lat:[LLOC(-2.2,2,
 const hurt3=r=>r.id=='sgar'||r.id=='post'?'post':Object.keys(HU).find(k=>HU[k]==r.hurt);
 // vessel at fault, where it is blocked (fraction of its path) and how to call it
 const CULP={inf:['RCA',.42,'RCA blocked'],ant:['LAD',.2,'LAD blocked'],lat:['D1',.12,'Diagonal branch blocked'],post:['LCx',.45,'Circumflex blocked']};
-const S3={open:true,beat:true,vec:true,art:false,lab:true,map:false};
+const S3={open:true,beat:true,vec:true,art:false,lab:true,map:false,axl:false,axc:false,v:3};
+// Lead axes: how far the limb axes reach on each side, and how far a chest axis runs on behind the heart (cm)
+const AXL=7.4,AXB=3.6;
 const shapeOf=r=>r.id=='lvh'?'lvh':r.id=='rvh'?'rvh':r.id=='pe'||r.id=='arvc'?'rv':'n';
 let T3=null,t3wait=null;
 const load3=()=>t3wait||(t3wait=new Promise((ok,no)=>{const src=[['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','SRI'],['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','']];
@@ -79,12 +81,13 @@ const H=this.H=H3.heart(shapeOf(r),S3.open?1:0),clip=S3.open?[new G.Plane(new G.
 this.V=this.muscle(H.MV,'V',H,r);this.A=this.muscle(H.MA,'A',H,r);
 const ph=(c,o={})=>new G.MeshPhongMaterial({color:c,side:G.DoubleSide,shininess:30,clippingPlanes:clip,...o});
 const red=ph(0xe08a86),blue=ph(0x8b9fd6),ring=ph(0xefe3cf);
-this.tube([H3.AO,[-3.3,4.2,-1],[-3.9,6,-1],[-3,7.4,-2],[-1.5,7.4,-3.6],[-.6,5.8,-5.6],[-.8,2,-7],[-1.2,-3.5,-7]],1.05,red,80);
+// great vessels and valve rings are left out of the open heart, where they would cover the chambers
+if(!S3.open){this.tube([H3.AO,[-3.3,4.2,-1],[-3.9,6,-1],[-3,7.4,-2],[-1.5,7.4,-3.6],[-.6,5.8,-5.6],[-.8,2,-7],[-1.2,-3.5,-7]],1.05,red,80);
 this.tube([[-1.95,3.75,1.2],H3.PV,[-1.55,5,.7],[-1.5,5.7,-.5],[-.6,6,-2],[1.6,5.9,-3.6]],1.02,blue,50);this.tube([[-1.7,5.5,-.7],[-3,5.6,-2.5],[-5,5.3,-3.4],[-7.6,5.2,-4]],.75,blue,40);
 this.tube([[-5.8,7.6,-1.6],[-5.8,4.3,-1.5]],.82,blue,12);this.tube([[-5.7,-3,-2.2],[-5.6,.6,-1.8]],.98,blue,12);
 for(const v of[[[-7.4,4.4,-5.6],[-4.8,3.8,-4.8]],[[-7.2,2.2,-5.9],[-4.7,2.5,-4.9]],[[2.2,4.6,-5.2],[-.7,3.8,-4.6]],[[2.2,2,-5.5],[-.7,2.4,-4.7]]])this.tube(v,.5,red,10);
 const rg=(c,a,rx,ry,tl=.13)=>{const n=H3.nrm(a),x=H3.nrm(H3.crs([0,1,.2],n)),y=H3.crs(n,x);return this.tube([...Array(16).keys()].map(i=>{const q=i*Math.PI/8;return H3.add(H3.add(c,x,Math.cos(q)*rx),y,Math.sin(q)*ry)}),tl,ring,60,this.rot,true)};
-rg(H.S.MV,H3.ax,1.5,1.5);rg(H.S.TV,H3.ax,1.35,1.55);
+rg(H.S.MV,H3.ax,1.5,1.5);rg(H.S.TV,H3.ax,1.35,1.55)}
 // coronary arteries laid onto the outer surface
 const snap=p=>{let q=p;for(let i=0;i<14;i++){const f=x=>H.S.hull(x,H3.loc(x))-.1,v=f(q),e=.05,g=[0,1,2].map(j=>{const d=[...q];d[j]+=e;return(f(d)-v)/e}),l=H3.dot(g,g)||1;q=H3.add(q,g,-v/l)}return q},dens=(a,k=6)=>{const c=new G.CatmullRomCurve3(a.map(p=>new G.Vector3(...p)));return c.getPoints(a.length*k).map(v=>snap([v.x,v.y,v.z]))};
 const ART={LAD:[[-2.3,3.4,-.7],...dens([LLOC(1.3,2.75,-3),LLOC(1.75,2.6,-1.6),LLOC(1.6,2.6,.2),LLOC(1.4,2.35,2.2),LLOC(.9,1.5,4),LLOC(.4,.9,5)])],D1:dens([LLOC(1.72,2.6,-1.3),LLOC(.2,3,-.2),LLOC(-1.2,2.7,1.2),LLOC(-1.8,1.9,2.6)]),LCx:[[-2.3,3.4,-.7],...dens([LLOC(.4,2.9,-3.1),LLOC(-1.5,2.4,-3.15),LLOC(-2.7,.6,-3.15),LLOC(-2.5,-1.3,-3.1),LLOC(-1.5,-2.4,-3)])],OM:dens([LLOC(-2.65,.9,-3),LLOC(-2.95,.4,-1),LLOC(-2.7,.1,1.5)]),RCA:[[-3,3.1,.2],...dens([LLOC(3.6,2.7,-3),LLOC(5,1.3,-3),LLOC(5.1,-.5,-3),LLOC(4,-2.2,-3),LLOC(2.2,-2.8,-3),LLOC(1.7,-2.7,-1.4),LLOC(1.5,-2.5,1),LLOC(.9,-1.7,3.4)])]};
@@ -106,8 +109,16 @@ let mx=.4;const pts=[];for(const[a,z]of r.qs.slice(0,r.id=='bidi'?2:1))for(let u
 this.vg=new G.Group();this.rot.add(this.vg);const lg=new G.BufferGeometry().setFromPoints(pts.map(v=>new G.Vector3(...H3.add(HC,v,this.vk))));const ln=new G.Line(lg,new G.LineBasicMaterial({color:this.col('--ink'),depthTest:false,transparent:true}));ln.renderOrder=7;this.vg.add(ln);
 const am=new G.MeshBasicMaterial({color:this.col('--vec3'),depthTest:false,transparent:true});this.sh=new G.Mesh(new G.CylinderGeometry(.13,.13,1,12).translate(0,.5,0),am);this.tip=new G.Mesh(new G.ConeGeometry(.36,.8,16).translate(0,-.4,0),am);this.sh.renderOrder=this.tip.renderOrder=8;this.vg.add(this.sh,this.tip);
 // labels sit inside the open heart, and on the side where the closed heart shows that chamber
-const O=S3.open;for(const[n,p,q,d]of[['SA',PT.SA,[-6.2,4.6,-.6],[-.5,.7,.6]],['AV',H3.add(PT.AV,[-.5,-.4,0])],['RA',[-6.2,2.3,-1.2],[-7.2,2,-.6],[-1,0,.5]],['LA',[-2.4,3.3,-4.1],[-2.6,3,-5.6],[0,.1,-1]],['RV',LLOC(3.6,-.2,-.6),LLOC(5,.3,0),H3.as],['LV',LLOC(-.4,0,.6),LLOC(-2.6,.6,1.2),H3.L(-1,.45,.3)],['Aorta',[-.8,3.4,-6.6],[-3.9,6.2,-.9],[0,.5,.85]],['Pulmonary artery',0,[-.9,5.5,.4],[0,.5,.85]]])if(O?p:q)this.mark(O?p:q,'',n,'lb',O?0:d);
+const O=S3.open;for(const[n,p,q,d]of[['SA',PT.SA,[-6.2,4.6,-.6],[-.5,.7,.6]],['AV',H3.add(PT.AV,[-.5,-.4,0])],['RA',[-6.2,2.3,-1.2],[-7.2,2,-.6],[-1,0,.5]],['LA',[-2.4,3.3,-4.1],[-2.6,3,-5.6],[0,.1,-1]],['RV',LLOC(3.6,-.2,-.6),LLOC(5,.3,0),H3.as],['LV',LLOC(-.4,0,.6),LLOC(-2.6,.6,1.2),H3.L(-1,.45,.3)],['Aorta',0,[-3.9,6.2,-.9],[0,.5,.85]],['Pulmonary artery',0,[-.9,5.5,.4],[0,.5,.85]]])if(O?p:q)this.mark(O?p:q,'',n,'lb',O?0:d);
 for(const n in CHEST)this.mark(CHEST[n],'●',n,'el');
+// lead axes: solid towards the positive end, dashed towards the negative end, with a bead that follows the trace
+this.ax={axl:new G.Group(),axc:new G.Group()};this.rot.add(this.ax.axl,this.ax.axc);this.bead=[];const vis=op=>({transparent:op<1,opacity:op,depthTest:op==1,depthWrite:op==1});
+for(const n of NAMES){const ch=!!CHEST[n],grp=this.ax[ch?'axc':'axl'],col=this.col(ch?'--axc':'--axl'),d=leadDir(n),l=ch?H3.len(H3.add(CHEST[n],HC,-1)):AXL,b=ch?AXB:AXL,at=x=>H3.add(HC,d,x);
+ for(const op of[1,.3]){const m=new G.MeshBasicMaterial({color:col,...vis(op)}),ro=op<1?4:0;this.tube([at(0),at(l-(ch?.15:.5))],.055,m,1,grp).renderOrder=ro;for(let x=.35;x<b;x+=.62)this.tube([at(-x),at(-Math.min(b,x+.34))],.04,m,1,grp).renderOrder=ro;
+  if(!ch){const c=new G.Mesh(new G.ConeGeometry(.2,.6,14),m);c.position.set(...at(l-.25));c.quaternion.setFromUnitVectors(new G.Vector3(0,1,0),new G.Vector3(...d));c.renderOrder=ro;grp.add(c)}}
+ if(!ch){this.mark(at(l+.5),'',n+' +','ax axl');this.mark(at(-b-.4),'','−','ax axl')}else this.mark(at(-b-.3),'','−','ax axc');
+ const s=new G.Mesh(new G.SphereGeometry(.2,14,10),new G.MeshBasicMaterial({color:col,depthTest:false,transparent:true}));s.renderOrder=6;grp.add(s);this.bead.push({n,s,d,l,b})}
+const ci=this.tube([...Array(32).keys()].map(i=>H3.add(HC,[Math.cos(i*Math.PI/16)*AXL,Math.sin(i*Math.PI/16)*AXL,0])),.025,new G.MeshBasicMaterial({color:this.col('--axl'),transparent:true,opacity:.5}),96,this.ax.axl,true);
 this.wv=this.wa=undefined;this.view=null}
 mark(p,sym,txt,cls='',dir=0){const e=document.createElement('span');e.className='mk '+cls;if(sym){const b=document.createElement('b');b.textContent=sym;e.append(b)}e.append(txt);this.lay.append(e);this.lab.push({p:new T3.Vector3(...p),e,cls,dir})}
 size(){const w=this.el.clientWidth,h=this.cv.clientHeight;if(w!=this.w||h!=this.hh){this.w=w;this.hh=h;this.g.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();return true}}
@@ -121,20 +132,23 @@ for(const k in this.ln){const K=this.ln[k],c=ln[k];let a=0,h=0;if(c){const{e,u}=
 if(this.spin){const q=(t%this.spin.T)/this.spin.T;this.spin.s.position.copy(this.spin.c.getPointAt(q))}
 for(const m of this.art)m.visible=S3.art||!!CULP[hurt3(r)]&&r.hurt;
 this.vg.visible=S3.vec;if(S3.vec){const v=vec3(r,t),l=H3.len(v)*this.vk,d=new G.Vector3(...H3.nrm(v)),q=new G.Quaternion().setFromUnitVectors(new G.Vector3(0,1,0),d),s=l>.12;this.sh.visible=this.tip.visible=s;if(s){const hd=Math.min(1,l/1.4);this.sh.position.set(...HC);this.sh.quaternion.copy(q);this.sh.scale.set(1,Math.max(.01,l-.6*hd),1);this.tip.position.set(...HC).addScaledVector(d,l);this.tip.quaternion.copy(q);this.tip.scale.setScalar(hd)}}
-const tg=new G.Vector3(-1.5,1.5,-.7),d=C3.d*Math.max(1,1.12/this.cam.aspect);this.cam.position.set(tg.x+d*Math.sin(C3.yaw)*Math.cos(C3.pitch),tg.y+d*Math.sin(C3.pitch),tg.z+d*Math.cos(C3.yaw)*Math.cos(C3.pitch));this.cam.lookAt(tg);
+let bm=.4;for(const{n}of this.bead){const s=signals(r)[n];bm=Math.max(bm,s.max,-s.min)}for(const k in this.ax)this.ax[k].visible=!!S3[k];for(const{n,s,d,l,b}of this.bead){const x=ecg(r,t,n)/bm*6;s.position.set(...H3.add(HC,d,Math.max(-b,Math.min(l,x))))}
+// step back far enough to keep the axes or electrodes in the picture
+const wide=S3.axc||S3.el?1.42:S3.axl?1.32:1,tg=S3.axc||S3.el||S3.axl?new G.Vector3(...HC).lerp(new G.Vector3(-1.5,1.5,-.7),.35):new G.Vector3(-1.5,1.5,-.7),d=C3.d*wide*Math.max(1,1.12/this.cam.aspect);this.cam.position.set(tg.x+d*Math.sin(C3.yaw)*Math.cos(C3.pitch),tg.y+d*Math.sin(C3.pitch),tg.z+d*Math.cos(C3.yaw)*Math.cos(C3.pitch));this.cam.lookAt(tg);
 this.g.render(this.sc,this.cam);
-const cd=[Math.sin(C3.yaw)*Math.cos(C3.pitch),Math.sin(C3.pitch),Math.cos(C3.yaw)*Math.cos(C3.pitch)];for(const{p,e,cls,dir}of this.lab){const on=dir&&H3.dot(dir,cd)<.15?false:cls=='lb'?S3.lab:cls=='el'?S3.el:true,q=p.clone().project(this.cam);e.style.display=on&&Math.abs(q.x)<1&&Math.abs(q.y)<1?'':'none';e.style.transform=`translate(${((q.x+1)/2*this.w).toFixed(1)}px,${((1-q.y)/2*this.hh).toFixed(1)}px)`}
+const cd=[Math.sin(C3.yaw)*Math.cos(C3.pitch),Math.sin(C3.pitch),Math.cos(C3.yaw)*Math.cos(C3.pitch)];for(const{p,e,cls,dir}of this.lab){const on=dir&&H3.dot(dir,cd)<.15?false:cls=='lb'?S3.lab:cls=='el'?S3.el||S3.axc:cls=='ax axl'?S3.axl:cls=='ax axc'?S3.axc:true,q=p.clone().project(this.cam);e.style.display=on&&Math.abs(q.x)<1&&Math.abs(q.y)<1?'':'none';e.style.transform=`translate(${((q.x+1)/2*this.w).toFixed(1)}px,${((1-q.y)/2*this.hh).toFixed(1)}px)`}
 const L0=$('v3').value,cha=r.chaos||r.id=='fl';let s='';if(NAMES.includes(L0)){const v=vec3(r,t),x=ecg(r,t,L0);s=`You look from ${L0}. An arrow towards you makes ${L0} go up, an arrow away makes it go down. Now: ${Math.abs(x)<.05?'near the baseline':x>0?'up':'down'}.`;if(Math.abs(x)>=.05&&x*H3.dot(v,leadDir(L0))<0)s+=r.id=='swap'?' The arm cables are swapped, so this lead does not follow the arrow.':' One arrow is a simplification of the whole heart: right now this lead does not follow it.'}
 else if(S3.map)s=(r.chaos=='V'?'No fixed order: rotating waves.':cV?`Ventricles: red first, violet last, ${Math.round(cV.a.end)} ms in all. One band is 10 ms.`:'')+(cha&&r.chaos!='V'?' The atria have a rotating wave instead of a fixed order.':'');
 else if(this.cu&&(this.cu.cut||this.cu.m.e.style.display=='none'))s=this.cu.tx+(this.cu.cut?'. That part is cut away in the open heart: switch off “Open heart” to see it.':', on the far side of the heart from here.');
+if(!s&&(S3.axl||S3.axc))s='Lead axes: the solid end is positive, the dashed end is negative. The bead follows the trace, towards the solid end when the lead goes up.';
 if(this.ct!=s){this.ct=s;this.cap.textContent=s}}}
 const clampP=x=>Math.max(-1.45,Math.min(1.45,x)),turned=()=>{if(!run)draw()},zoom3=k=>{C3.d=Math.max(12,Math.min(45,C3.d*k));turned()};
 const goView=(n,now)=>{let y,p;if(VIEWS[n]){y=VIEWS[n][1]*Math.PI/180;p=VIEWS[n][2]*Math.PI/180}else{const d=leadDir(n);y=Math.atan2(d[0],d[2]);p=Math.asin(d[1])}p=clampP(p);
  y=C3.yaw+((y-C3.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;if(now||matchMedia('(prefers-reduced-motion:reduce)').matches){C3.yaw=y;C3.pitch=p;draw();return}
  const a=C3.yaw,b=C3.pitch,t0=performance.now(),me=C3.to={};const go=n=>{if(C3.to!=me)return;const k=Math.min(1,(n-t0)/600),e=k*k*(3-2*k);C3.yaw=a+(y-a)*e;C3.pitch=b+(p-b)*e;if(!run)draw();if(k<1)requestAnimationFrame(go);else C3.to=null};requestAnimationFrame(go)};
-const TOG=[['open','Open heart'],['beat','Beating'],['vec','Vector'],['map','Activation map'],['art','Arteries'],['lab','Labels'],['el','Electrodes']];
+const TOG=[['open','Open heart'],['beat','Beating'],['vec','Vector'],['map','Activation map'],['art','Arteries'],['lab','Labels'],['el','Electrodes'],['axl','Limb lead axes'],['axc','Chest lead axes']];
 $('b3').innerHTML=`<label>View from <select id="v3"><option value="">Free</option><optgroup label="Sides">${Object.entries(VIEWS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</optgroup><optgroup label="ECG leads">${NAMES.map(n=>`<option>${n}</option>`).join('')}</optgroup></select></label>${TOG.map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('')}<button data-z=".85" aria-label="Zoom in">+</button><button data-z="1.18" aria-label="Zoom out">−</button><span id="m3" role="status"></span>`;
-Object.assign(S3,S.o3||{});
+Object.assign(S3,S.o3||{});if(S3.v==2){S3.art=false;S3.v=3}
 const show3=()=>{const on=S.d3&&T3;$('m').classList.toggle('three',!!on);$('d3').textContent=S.d3?'2D heart':'3D heart';$('b3').className=S.d3&&!(Q&&!Q.done)?'on':'';for(const b of $('b3').querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',!!S3[b.dataset.t])};
 const start3=()=>{$('m3').textContent='Loading the 3D heart';show3();load3().then(()=>new Promise(r=>setTimeout(r,30))).then(()=>{if(!S.d3)return;for(const p of[A,B])p.v3=p.v3||new View3(p);$('m3').textContent='';show3();$('v3').value=S3.open?'open':'front';goView($('v3').value,true);lkey='';draw()}).catch(()=>{S.d3=false;save();show3();$('b3').className='on fail';$('m3').textContent='The 3D heart could not start here (no connection to the 3D library, or no WebGL). The 2D heart still works.'})};
 $('d3').onclick=()=>{S.d3=!S.d3;save();if(S.d3)start3();else{$('m3').textContent='';show3();lkey='';draw()}};

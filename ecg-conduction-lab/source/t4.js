@@ -60,3 +60,29 @@ const l = require('./shot3.js');
   console.log('blocked:', await p.innerText('#m3'), er.filter(e => !/ERR_FAILED/.test(e)));
   await b.close();
 })();
+// Lead axes: off by default, each button shows its own axes, and chest axes bring their electrodes
+(async () => {
+  const { b, p, er, go } = await l();
+  await go({ a: 'n', two: false }, 210, 'front');
+  const seen = s => p.$$eval('section:first-of-type .mk' + s, e => e.filter(x => x.style.display != 'none').length);
+  console.log('axes off', await seen('.ax') == 0);
+  await p.click('[data-t=axl]');
+  console.log('limb axes', await seen('.axl'), 'of 12, chest', await seen('.axc'));
+  await p.click('[data-t=axc]');
+  console.log('chest axes', await seen('.axc'), 'of 6, electrodes', await seen('.el'), 'of 6');
+  console.log(er);
+  await b.close();
+})();
+// Light and dark page: the button switches, the choice survives a reload, the ECG paper stays pink with a black trace
+(async () => {
+  const { b, p, er } = await l();
+  const look = () => p.evaluate(() => { const c = (q, k) => getComputedStyle(document.querySelector(q))[k]; return [c('body', 'backgroundColor'), c('.strip', 'backgroundColor'), c('.strip path[clip-path]', 'stroke'), document.querySelector('#theme').textContent].join(' | '); });
+  console.log('light:', await look());
+  await p.click('#theme');
+  console.log('dark:', await look());
+  await p.reload();
+  console.log('dark after reload:', await look());
+  await p.click('#theme');
+  console.log('light again:', await look(), er);
+  await b.close();
+})();

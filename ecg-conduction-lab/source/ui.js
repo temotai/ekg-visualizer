@@ -76,10 +76,11 @@ q('.ax').textContent=a===null?'No fixed QRS axis':flip?'Axis alternates':`QRS ax
 strip(p){this.page=p;this.lk=LAY.k;const{L,cols,per,MV,rows,h}=LAY,w=this.w=this.svg.clientWidth||320,win=S.win,cw=this.cw=w/cols,px=cw/win;
 this.svg.setAttribute('height',h);this.svg.setAttribute('aria-label','ECG leads '+L.join(', ')+' with time cursor');let g='',G='';
 for(let c=0;c<cols;c++){const x0=c*cw;if(px>=.08)for(let i=0;i*40<=win;i++)g+=`M${(x0+i*40*px).toFixed(1)} 0V${h}`;for(let i=0;i*200<=win;i++)G+=`M${(x0+i*200*px).toFixed(1)} 0V${h}`}
+for(let y=0;y<=h;y+=MV/10)g+=`M0 ${y.toFixed(1)}H${w}`;
 for(let y=0;y<=h;y+=MV/2)G+=`M0 ${y}H${w}`;
 const tr=L.map((n,i)=>{const c=Math.floor(i/per),y0=rows[i%per].y0;let d='';for(let x=0;x<=cw;x+=.75)d+=(d?'L':'M')+(c*cw+x).toFixed(2)+' '+(y0-MV*ecg(this.r,p*win+x/px,n)).toFixed(1);return d}).join('');
 const k=this.key,C=[...Array(cols).keys()],all=f=>C.map(f).join('');
-this.svg.innerHTML=`<path d="${g}" stroke="var(--g1)" stroke-width=".6"/><path d="${G}" stroke="var(--g2)" stroke-width=".7" opacity=".7"/>${all(()=>`<rect class="bd" y="0" height="${h}" fill="var(--band)"/>`)}<clipPath id="${k}p">${all(c=>`<rect class="cp" x="${c*cw}" y="0" height="${h}"/>`)}</clipPath><path d="${tr}" fill="none" stroke="var(--ink)" stroke-width="1.3" opacity="${Q&&!Q.done?.95:.35}"/><path d="${tr}" clip-path="url(#${k}p)" fill="none" stroke="var(--ink)" stroke-width="2.1" stroke-linejoin="round"/>${all(()=>`<line class="cu" y1="0" y2="${h}" stroke="var(--live)" stroke-width="2"/>`)}${L.map((n,i)=>{const x=Math.floor(i/per)*cw,y=rows[i%per].y;return`<circle class="dt" r="${L.length>3?4:5}" fill="var(--live)" stroke="#fff" stroke-width="1.5"/><text paint-order="stroke" stroke="var(--paper)" stroke-width="3" x="${x+8}" y="${y+17}">${n}</text>`}).join('')}`;
+this.svg.innerHTML=`<path d="${g}" stroke="var(--g1)" stroke-width=".6"/><path d="${G}" stroke="var(--g2)" stroke-width=".7" opacity=".7"/>${all(()=>`<rect class="bd" y="0" height="${h}" fill="var(--band)"/>`)}<clipPath id="${k}p">${all(c=>`<rect class="cp" x="${c*cw}" y="0" height="${h}"/>`)}</clipPath><path d="${tr}" fill="none" stroke="var(--ink)" stroke-width="1.3" opacity="${Q&&!Q.done?.95:.5}"/><path d="${tr}" clip-path="url(#${k}p)" fill="none" stroke="var(--ink)" stroke-width="2.1" stroke-linejoin="round"/>${all(()=>`<line class="cu" y1="0" y2="${h}" stroke="var(--live)" stroke-width="2"/>`)}${L.map((n,i)=>{const x=Math.floor(i/per)*cw,y=rows[i%per].y;return`<circle class="dt" r="${L.length>3?4:5}" fill="var(--live)" stroke="#fff" stroke-width="1.5"/><text paint-order="stroke" stroke="var(--paper)" stroke-width="3" x="${x+8}" y="${y+17}">${n}</text>`}).join('')}`;
 const f=c=>[...this.svg.querySelectorAll(c)];this.cu=f('.cu');this.cp=f('.cp');this.bd=f('.bd');this.dt=f('.dt')}
 draw(){const r=this.r,win=S.win,p=Math.floor(t/win);if(p!=this.page||this.svg.clientWidth!=this.w||this.lk!=LAY.k)this.strip(p);
 const px=this.cw/win,x=(t-p*win)*px,{L,per,MV,rows}=LAY;this.cu.forEach((e,c)=>{e.setAttribute('x1',c*this.cw+x);e.setAttribute('x2',c*this.cw+x)});this.cp.forEach(e=>e.setAttribute('width',x));
@@ -136,5 +137,9 @@ $('scrub').oninput=e=>{pause();t=+e.target.value;draw()};$('speed').value=String
 $('win').value=S.win;$('win').onchange=e=>{S.win=+e.target.value;A.page=B.page=-1;draw();save()};
 $('leads').value=S.leads;$('leads').onchange=e=>{S.leads=e.target.value;draw();save()};
 addEventListener('keydown',e=>{if(/SELECT|INPUT|BUTTON/.test(e.target.tagName))return;if(e.key==' '){e.preventDefault();toggle()}if(e.key=='ArrowRight'){e.preventDefault();step(20)}if(e.key=='ArrowLeft'){e.preventDefault();step(-20)}});
+// light or dark page: follows the device until the button is used
+const dark=()=>S.theme?S.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+const paint=()=>{if(S.theme)document.documentElement.dataset.theme=S.theme;$('theme').textContent=dark()?'Light mode':'Dark mode'};
+$('theme').onclick=()=>{S.theme=dark()?'light':'dark';save();paint();draw()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{paint();draw()});paint();
 const ro=new ResizeObserver(()=>draw());ro.observe($('m'));
 layout();if(S.d3)start3();$('play').textContent=run?'Pause':'Play';if(run)requestAnimationFrame(tick);

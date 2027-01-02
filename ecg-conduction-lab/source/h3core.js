@@ -26,7 +26,7 @@ const make=(shape,cut)=>{const[lw,rw,rs]=SHAPE[shape];
   // the wall between the atria stays: a thin sheet where both chambers meet
   const sep=Math.abs((r-q))/2-.15;c=Math.max(c,-Math.max(sep,r,q));
   const bach=cap(p,[-4.9,4.25,-1.9],[-3.3,4.75,-3.3],.42);
-  return Math.max(Math.min(Math.max(smin(r,q,.3),-c),bach),.16-hull(p,l),-cap(p,AO,[-3.5,5.5,-1],1.3),cut?l[1]-.55:-9)};
+  return Math.max(Math.min(Math.max(smin(r,q,.3),-c),bach),(cut?.03:.16)-hull(p,l),-cap(p,AO,[-3.5,5.5,-1],1.3),cut?l[1]-.55:-9)};
  return{V,A,lvO,lvI,rvO,rvW,oI,hull,raO,laO,TV,MV,cut}};
 // ---------- surface nets: turn a field into a smooth triangle mesh ----------
 const mesh=(f,lo,hi,h)=>{const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/h)+1),[X,Y,Z]=n,F=new Float32Array(X*Y*Z),id=(x,y,z)=>x+X*(y+Y*z);

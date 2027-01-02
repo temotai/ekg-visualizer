@@ -5,7 +5,10 @@
 <meta name="description" content="A menu of interactive learning apps, starting with the ECG conduction lab.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0e12);--ink:light-dark(#35101a,#fbe9ea);--soft:light-dark(#7a4c57,#d0a5ad);--paper:light-dark(#ffeff0,#2a141a);--g1:light-dark(#fbd3d6,#3d1f27);--g2:light-dark(#f2a3aa,#63303c);--live:light-dark(#0a4fd6,#7fb2ff)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1730);--ink:light-dark(#0f1b33,#e8eefb);--soft:light-dark(#51607a,#a9b8d6);--paper:light-dark(#fff,#12213f);--g1:light-dark(#dfe6f2,#22355c);--g2:light-dark(#b9c5da,#3d548a);--live:light-dark(#0a4fd6,#7fb2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ECG paper stays pink with a black trace in dark mode too */
+#apps svg.ecg{--ink:#000;--paper:#ffe9eb;--g1:#f9c9cd;--g2:#e7838e}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif}
 h1,h2,p,ul{margin:0;padding:0}
@@ -23,7 +26,8 @@ h2{font-size:28px;line-height:1.15}
 .open{margin-top:8px;min-height:44px;padding:0 20px;display:flex;align-items:center;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700}
 #apps a:hover{border-color:var(--ink)}#apps a:hover h2{text-decoration:underline;text-underline-offset:4px}
 :focus-visible{outline:3px solid var(--live);outline-offset:3px}
-</style></head><body>
+</style>
+<script>try{const t=JSON.parse(localStorage.getItem('ecg-lab')||'{}').theme;if(t)document.documentElement.dataset.theme=t}catch{}</script></head><body>
 <header><h1>Learning apps</h1></header>
 <main>
 <ul id="apps">
@@ -31,7 +35,7 @@ h2{font-size:28px;line-height:1.15}
 <!-- To add an app: put it in its own folder, copy one <li> block below, then change
      the link, picture (an <svg> or <img alt="">), name and description. -->
 <li><a href="ecg-conduction-lab/">
-<svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<svg class="ecg" viewBox="0 0 100 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><pattern id="mm" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0 0H1M0 0V1" fill="none" stroke="var(--g1)" stroke-width=".12"/></pattern>
 <pattern id="cm" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H5M0 0V5" fill="none" stroke="var(--g2)" stroke-width=".24"/></pattern></defs>
 <path fill="url(#mm)" d="M-50-50H150V80H-50z"/><path fill="url(#cm)" d="M-50-50H150V80H-50z"/>

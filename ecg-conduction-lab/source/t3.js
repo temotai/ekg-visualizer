@@ -1,0 +1,10 @@
+const fs=require('fs');const H3=new Function(fs.readFileSync('/home/user/ecg/h3core.js','utf8')+';return H3')();
+const {L,P,heart,field,at3}=H3;let t0=Date.now();const H=heart('n',0);console.log('mesh',Date.now()-t0,'ms',H.MV.pos.length/3,H.MA.pos.length/3,'bounds V',[0,1,2].map(i=>{let a=9,b=-9;for(let j=i;j<H.MV.pos.length;j+=3){a=Math.min(a,H.MV.pos[j]);b=Math.max(b,H.MV.pos[j])}return[a.toFixed(1),b.toFixed(1)]}).join(' '));
+const pts={septL:L(1.95,0,.1),septR:L(2.95,0,0),antLat:L(-1.5,2.2,.5),inf:L(0,-2.9,.5),lat:L(-2.9,0,0),postbas:L(-2,-1.8,-3),apexLV:L(0,0,4.9),rvFree:L(5.1,.3,0),rvBas:L(4.4,-1.2,-2.9),rvot:[-1.9,3.5,2.3]};
+for(const k in H3.KV){if(/tdp[1-9]|mod|slow|sine|na|post|antq|pe|vh/.test(k))continue;t0=Date.now();const f=field(H,'V',k,1);const ms=Date.now()-t0;console.log(k.padEnd(5),'raw',f.max.toFixed(0),'ms;',Object.entries(pts).map(([n,p])=>n+' '+(at3(H,'V',k,f.max,p)).toFixed(0)).join('  '),ms+'ms')}
+const ap={SVC:[-5.8,4.6,-1],RAlow:[-6.5,.6,-1.2],sept:[-4.1,2.6,-2.6],LAroof:[-2.8,4.9,-4],LAlat:[-.2,3,-4],LAA:[.4,3.5,-2.6]};
+for(const k of['sa','av','ap','-0.3,3.2,-4.6','-7.4,1.4,-1.4']){const f=field(H,'A',k,1);console.log(k,'raw',f.max.toFixed(0),Object.entries(ap).map(([n,p])=>n+' '+at3(H,'A',k,f.max,p).toFixed(0)).join('  '))}
+let bad=0,tot=0;for(const[M,k]of[[H.MV,'V'],[H.MA,'A']]){const f=field(H,k,k=='V'?'n':'sa',1);for(let i=0;i<M.F.length;i++)if(M.F[i]<-.02){tot++;if(f.T[i]>1e8)bad++}}console.log('unreached muscle',bad,'of',tot);
+module.exports=H3;
+console.log('latest 8% of left-ventricular muscle, mean position (s,t,a):');
+for(const k of['n','lafb','lpfb','lbbb','rbbb','bifa']){const f=field(H,'V',k,1),M=H.MV,v=[];for(let i=0;i<M.F.length;i++)if(M.F[i]<0){const X=M.n[0],Y=M.n[1],p=[M.lo[0]+i%X*M.h,M.lo[1]+Math.floor(i/X)%Y*M.h,M.lo[2]+Math.floor(i/X/Y)*M.h],l=H3.loc(p);if(H.S.lvO(l)<0&&l[0]<1.5)v.push([f.T[i],...l])}v.sort((a,b)=>b[0]-a[0]);const n=v.length*.08|0,m=[0,0,0,0];for(let i=0;i<n;i++)for(let j=0;j<4;j++)m[j]+=v[i][j]/n;console.log(k,m.map(x=>x.toFixed(1)).join(' '),'max LV',v[0][0].toFixed(0))}

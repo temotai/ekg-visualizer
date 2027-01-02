@@ -1,0 +1,9 @@
+const fs=require('fs');const src=fs.readFileSync('/home/user/ecg/ui.js','utf8');const sig=src.slice(0,src.indexOf('// ---------- state'));
+const m=fs.readFileSync('/home/user/ecg/model.js','utf8');const reg=fs.readFileSync('/home/user/ecg/index.html','utf8');
+const REGs=reg.slice(reg.indexOf('const REG={'),reg.indexOf('const LINE={'));
+module.exports=new Function('const W=4000;'+REGs+m+sig+'return{R,by,signals,ecg,axis,NAMES,V,PRE,SER,make,TW:0}')();
+if(require.main===module){const{R,signals,ecg,axis,NAMES}=module.exports;
+const box=r=>{const win=r.win==4000?4000:2000,k=win==4000?.1:.2,S=signals(r);let y=0,h='';const rows=[];for(let i=0;i<6;i++){const up=Math.max(S[NAMES[i]].max,S[NAMES[i+6]].max),dn=Math.min(S[NAMES[i]].min,S[NAMES[i+6]].min);const H=Math.max(36,(up-dn)*36+8);for(const c of[0,6]){const n=NAMES[i+c];let d='';for(let t=0;t<win;t+=2)d+=(d?'L':'M')+((c?410:0)+t*k).toFixed(1)+' '+(y+4+(up-ecg(r,t,n))*36).toFixed(1);h+=`<path d="${d}" fill="none" stroke="#000" stroke-width="1.1"/><text x="${c?412:2}" y="${y+12}" font-size="11" fill="#00f">${n}</text>`}y+=H}
+let g='';for(let t=0;t<=win;t+=200)for(const c of[0,410])g+=`M${c+t*k} 0V${y}`;return`<div style="display:inline-block;margin:4px;vertical-align:top"><b style="font:13px sans-serif">${r.id}: ${r.name} | ${r.rate} | ax ${axis(r)}</b><br><svg width="812" height="${y}" style="background:#fff3f3"><path d="${g}" stroke="#eaa" stroke-width=".6"/>${h}</svg></div>`};
+(async()=>{const{chromium}=require('/opt/node-tools/node_modules/playwright');const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await b.newPage({viewport:{width:1660,height:800}});
+const ids=process.argv[2]?process.argv[2].split(','):R.map(r=>r.id);const L=ids.map(i=>module.exports.by[i]);for(let i=0;i*6<L.length;i++){await p.setContent(L.slice(i*6,i*6+6).map(box).join(''));await p.screenshot({path:`/tmp/s${i}.png`,fullPage:true})}console.log(L.length);await b.close()})()}
